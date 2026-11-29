@@ -37,18 +37,32 @@ $events = [
 include "includes/header.php";
 ?>
 
+
 <section class="hero">
     <div class="container hero-content">
-        <h1>Discover events happening on campus.</h1>
-        <p>
-            Find student events, connect with your campus community,
-            and reserve your seat before spaces fill up.
+        <p class="hero-label">THE SPIDER WEBS</p>
+
+        <h1>Your campus.<br>Your events.</h1>
+
+        <p class="hero-description">
+            Discover what is happening, find your people,
+            and reserve your spot.
         </p>
-        <a href="calendar.php" class="button">View Event Calendar</a>
+
+        <div class="hero-buttons">
+            <a href="#upcoming-events" class="button">
+                Explore Events
+            </a>
+
+            <a href="calendar.php" class="button button-blue">
+                View Calendar
+            </a>
+        </div>
     </div>
 </section>
 
-<section class="section">
+
+<section class="section" id="upcoming-events">
     <div class="container">
         <div class="section-heading">
             <h2>Upcoming Events</h2>
@@ -58,8 +72,8 @@ include "includes/header.php";
         <div class="event-grid">
             <?php foreach ($events as $event): ?>
                 <?php
-                    $remainingSeats = $event["capacity"] - $event["registered"];
-                    $eventIsFull = $remainingSeats <= 0;
+                $remainingSeats = $event["capacity"] - $event["registered"];
+                $eventIsFull = $remainingSeats <= 0;
                 ?>
 
                 <article class="event-card">
@@ -96,10 +110,7 @@ include "includes/header.php";
                                 </span>
                             <?php endif; ?>
 
-                            <a
-                                href="events/details.php?id=<?= $event["id"] ?>"
-                                class="button button-small"
-                            >
+                            <a href="events/details.php?id=<?= $event["id"] ?>" class="button button-small">
                                 View Details
                             </a>
                         </div>
