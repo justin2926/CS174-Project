@@ -76,19 +76,13 @@ include "../includes/header.php";
                         <h1><?= htmlspecialchars($event["title"]) ?></h1>
                     </div>
 
-
                     <?php if ($eventIsFull): ?>
-                        <span class="attendance-badge full">
-                            <?= (int) $event["registered"] ?> /
-                            <?= (int) $event["capacity"] ?> · Full
-                        </span>
+                        <span class="status-badge status-full">Event Full</span>
                     <?php else: ?>
-                        <span class="attendance-badge">
-                            <?= (int) $event["registered"] ?> /
-                            <?= (int) $event["capacity"] ?> going
+                        <span class="status-badge status-available">
+                            <?= $remainingSeats ?> Seats Left
                         </span>
                     <?php endif; ?>
-
                 </div>
 
                 <div class="detail-layout">
@@ -130,8 +124,11 @@ include "../includes/header.php";
                                 Event Full
                             </button>
                         <?php else: ?>
-                            <a href="../auth/login.php" class="button rsvp-button">
-                                Log In to RSVP
+                            <a
+                                href="../rsvp/register.php?id=<?= $eventId ?>"
+                                class="button rsvp-button"
+                            >
+                                RSVP for This Event
                             </a>
                         <?php endif; ?>
                     </div>

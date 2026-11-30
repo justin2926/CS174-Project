@@ -37,32 +37,18 @@ $events = [
 include "includes/header.php";
 ?>
 
-
 <section class="hero">
     <div class="container hero-content">
-        <p class="hero-label">THE SPIDER WEBS</p>
-
-        <h1>Your campus.<br>Your events.</h1>
-
-        <p class="hero-description">
-            Discover what is happening, find your people,
-            and reserve your spot.
+        <h1>Discover events happening on campus.</h1>
+        <p>
+            Find student events, connect with your campus community,
+            and reserve your seat before spaces fill up.
         </p>
-
-        <div class="hero-buttons">
-            <a href="#upcoming-events" class="button">
-                Explore Events
-            </a>
-
-            <a href="calendar.php" class="button button-blue">
-                View Calendar
-            </a>
-        </div>
+        <a href="calendar.php" class="button">View Event Calendar</a>
     </div>
 </section>
 
-
-<section class="section" id="upcoming-events">
+<section class="section">
     <div class="container">
         <div class="section-heading">
             <h2>Upcoming Events</h2>
@@ -72,8 +58,8 @@ include "includes/header.php";
         <div class="event-grid">
             <?php foreach ($events as $event): ?>
                 <?php
-                $remainingSeats = $event["capacity"] - $event["registered"];
-                $eventIsFull = $remainingSeats <= 0;
+                    $remainingSeats = $event["capacity"] - $event["registered"];
+                    $eventIsFull = $remainingSeats <= 0;
                 ?>
 
                 <article class="event-card">
@@ -100,27 +86,56 @@ include "includes/header.php";
                                 <?= htmlspecialchars($event["location"]) ?>
                             </p>
                         </div>
+
                         <div class="event-footer">
                             <?php if ($eventIsFull): ?>
-                                <span class="attendance-badge full">
-                                    <?= $event["registered"] ?> / <?= $event["capacity"] ?> · Full
-                                </span>
+                                <span class="seats-full">Event Full</span>
                             <?php else: ?>
-                                <span class="attendance-badge">
-                                    <?= $event["registered"] ?> / <?= $event["capacity"] ?> going
+                                <span class="seats-available">
+                                    <?= $remainingSeats ?> seats left
                                 </span>
                             <?php endif; ?>
 
-                            <a href="events/details.php?id=<?= $event["id"] ?>" class="button button-small">
+                            <a
+                                href="events/details.php?id=<?= $event["id"] ?>"
+                                class="button button-small"
+                            >
                                 View Details
                             </a>
                         </div>
-
                     </div>
                 </article>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
+
+<div id="notification-modal" class="notification-modal hidden">
+    <div class="notification-overlay"></div>
+
+    <div class="notification-box">
+        <button
+            id="close-notification"
+            class="notification-close"
+            aria-label="Close notification"
+        >
+            &times;
+        </button>
+
+        <p class="detail-label">Upcoming Event</p>
+
+        <h2>Your event is coming up soon!</h2>
+
+        <p>
+            Your RSVP for
+            <strong>Computer Science Club Meeting</strong>
+            is scheduled for December 5, 2026 at 5:00 PM.
+        </p>
+
+        <a href="rsvp/my-rsvps.php" class="button">
+            View My RSVPs
+        </a>
+    </div>
+</div>
 
 <?php include "includes/footer.php"; ?>
