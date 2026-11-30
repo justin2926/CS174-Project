@@ -100,13 +100,14 @@ include "includes/header.php";
                                 <?= htmlspecialchars($event["location"]) ?>
                             </p>
                         </div>
-
                         <div class="event-footer">
                             <?php if ($eventIsFull): ?>
-                                <span class="seats-full">Event Full</span>
+                                <span class="attendance-badge full">
+                                    <?= $event["registered"] ?> / <?= $event["capacity"] ?> · Full
+                                </span>
                             <?php else: ?>
-                                <span class="seats-available">
-                                    <?= $remainingSeats ?> seats left
+                                <span class="attendance-badge">
+                                    <?= $event["registered"] ?> / <?= $event["capacity"] ?> going
                                 </span>
                             <?php endif; ?>
 
@@ -114,6 +115,7 @@ include "includes/header.php";
                                 View Details
                             </a>
                         </div>
+
                     </div>
                 </article>
             <?php endforeach; ?>

@@ -1,4 +1,3 @@
-
 <?php
 $pageTitle = "My Events";
 $basePath = "../";
@@ -31,8 +30,7 @@ include __DIR__ . "/../includes/header.php";
                     Explore Events
                 </a>
 
-                <a href="../calendar.php"
-                   class="button button-blue">
+                <a href="../calendar.php" class="button button-blue">
                     View Calendar
                 </a>
             </div>
@@ -43,7 +41,9 @@ include __DIR__ . "/../includes/header.php";
                 <?php foreach ($registeredEvents as $event): ?>
                     <article class="event-card">
                         <div class="event-card-content">
-
+                            <span class="registration-status">
+                                Registered
+                            </span>
                             <h3>
                                 <?= htmlspecialchars($event["title"]) ?>
                             </h3>
@@ -65,15 +65,18 @@ include __DIR__ . "/../includes/header.php";
                                 </p>
                             </div>
 
+
                             <div class="my-event-actions">
-                                <a
-                                    href="../events/details.php?id=<?= (int) $event["id"] ?>"
-                                    class="button button-small button-blue">
+                                <span class="attendance-badge">
+                                    <?= (int) $event["registered"] ?> /
+                                    <?= (int) $event["capacity"] ?> going
+                                </span>
+
+                                <a href="../events/details.php?id=<?= (int) $event["id"] ?>" class="button button-small">
                                     View Details
                                 </a>
-
-                                <!-- Cancellation form added during RSVP integration -->
                             </div>
+
 
                         </div>
                     </article>
