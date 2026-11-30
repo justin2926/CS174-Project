@@ -76,13 +76,19 @@ include "../includes/header.php";
                         <h1><?= htmlspecialchars($event["title"]) ?></h1>
                     </div>
 
+
                     <?php if ($eventIsFull): ?>
-                        <span class="status-badge status-full">Event Full</span>
+                        <span class="attendance-badge full">
+                            <?= (int) $event["registered"] ?> /
+                            <?= (int) $event["capacity"] ?> · Full
+                        </span>
                     <?php else: ?>
-                        <span class="status-badge status-available">
-                            <?= $remainingSeats ?> Seats Left
+                        <span class="attendance-badge">
+                            <?= (int) $event["registered"] ?> /
+                            <?= (int) $event["capacity"] ?> going
                         </span>
                     <?php endif; ?>
+
                 </div>
 
                 <div class="detail-layout">
