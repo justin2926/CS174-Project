@@ -110,4 +110,32 @@ include "includes/header.php";
     </div>
 </section>
 
+<div id="notification-modal" class="notification-modal hidden">
+    <div class="notification-overlay"></div>
+
+    <div class="notification-box">
+        <button
+            id="close-notification"
+            class="notification-close"
+            aria-label="Close notification"
+        >
+            &times;
+        </button>
+
+        <p class="detail-label">Upcoming Event</p>
+
+        <h2>Your event is coming up soon!</h2>
+
+        <p>
+            Your RSVP for
+            <strong>Computer Science Club Meeting</strong>
+            is scheduled for December 5, 2026 at 5:00 PM.
+        </p>
+
+        <a href="rsvp/my-rsvps.php" class="button">
+            View My RSVPs
+        </a>
+    </div>
+</div>
+
 <?php include "includes/footer.php"; ?>

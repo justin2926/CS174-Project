@@ -124,8 +124,11 @@ include "../includes/header.php";
                                 Event Full
                             </button>
                         <?php else: ?>
-                            <a href="../auth/login.php" class="button rsvp-button">
-                                Log In to RSVP
+                            <a
+                                href="../rsvp/register.php?id=<?= $eventId ?>"
+                                class="button rsvp-button"
+                            >
+                                RSVP for This Event
                             </a>
                         <?php endif; ?>
                     </div>
