@@ -1,4 +1,10 @@
 <?php
+
+$localConfig = __DIR__ . '/config.local.php';
+if (is_file($localConfig)) {
+    require $localConfig;
+}
+
 // Keep database credentials out of GitHub. Set these as environment variables
 // on your local machine or on the instructor's server.
 define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
