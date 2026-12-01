@@ -1,44 +1,45 @@
+
 <?php
 $pageTitle = "Event Details";
 $basePath = "../";
 
-$events = [
-    1 => [
-        "title" => "Computer Science Club Meeting",
-        "description" => "Meet other students and discuss upcoming projects, classes, and opportunities. This meeting is open to all students interested in computer science.",
-        "location" => "Engineering Building, Room 101",
-        "date" => "December 5, 2026",
-        "time" => "5:00 PM",
-        "capacity" => 50,
-        "registered" => 32
-    ],
-    2 => [
-        "title" => "Student Game Night",
-        "description" => "Join us for games, snacks, and an evening of fun with other students. A variety of board games and multiplayer games will be available.",
-        "location" => "Student Union",
-        "date" => "December 10, 2026",
-        "time" => "7:00 PM",
-        "capacity" => 40,
-        "registered" => 40
-    ],
-    3 => [
-        "title" => "Career Networking Workshop",
-        "description" => "Learn networking strategies and connect with professionals in your field. Bring your resume and prepare questions for industry professionals.",
-        "location" => "Business Hall, Room 204",
-        "date" => "December 15, 2026",
-        "time" => "3:00 PM",
-        "capacity" => 75,
-        "registered" => 48
-    ]
-];
+require_once __DIR__ . "/../includes/db.php";
 
+// Get the event ID from the URL.
 $eventId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+$event = null;
 
-if (!$eventId || !isset($events[$eventId])) {
+if ($eventId && $eventId > 0) {
+    $pdo = getDatabaseConnection();
+
+    // Retrieve the selected event from MySQL.
+    $stmt = $pdo->prepare(
+        "SELECT id, title, description, location,
+                event_date, event_time, capacity
+         FROM events
+         WHERE id = :id
+         LIMIT 1"
+    );
+
+    $stmt->execute(["id" => $eventId]);
+    $event = $stmt->fetch();
+
+    if ($event) {
+        $event["date"] = date(
+            "F j, Y",
+            strtotime($event["event_date"])
+        );
+
+        $event["time"] = date(
+            "g:i A",
+            strtotime($event["event_time"])
+        );
+    }
+}
+
+if (!$event) {
     http_response_code(404);
     $event = null;
-} else {
-    $event = $events[$eventId];
 }
 
 include "../includes/header.php";
@@ -60,13 +61,8 @@ include "../includes/header.php";
 
         <?php else: ?>
 
-            <?php
-                $remainingSeats = $event["capacity"] - $event["registered"];
-                $eventIsFull = $remainingSeats <= 0;
-            ?>
-
             <a href="../index.php" class="back-link">
-                ← Back to Events
+                &larr; Back to Events
             </a>
 
             <div class="detail-card">
@@ -76,13 +72,9 @@ include "../includes/header.php";
                         <h1><?= htmlspecialchars($event["title"]) ?></h1>
                     </div>
 
-                    <?php if ($eventIsFull): ?>
-                        <span class="status-badge status-full">Event Full</span>
-                    <?php else: ?>
-                        <span class="status-badge status-available">
-                            <?= $remainingSeats ?> Seats Left
-                        </span>
-                    <?php endif; ?>
+                    <span class="attendance-badge">
+                        Capacity: <?= (int) $event["capacity"] ?>
+                    </span>
                 </div>
 
                 <div class="detail-layout">
@@ -98,39 +90,38 @@ include "../includes/header.php";
 
                         <div class="information-row">
                             <span>Date</span>
-                            <strong><?= htmlspecialchars($event["date"]) ?></strong>
+                            <strong>
+                                <?= htmlspecialchars($event["date"]) ?>
+                            </strong>
                         </div>
 
                         <div class="information-row">
                             <span>Time</span>
-                            <strong><?= htmlspecialchars($event["time"]) ?></strong>
+                            <strong>
+                                <?= htmlspecialchars($event["time"]) ?>
+                            </strong>
                         </div>
 
                         <div class="information-row">
                             <span>Location</span>
-                            <strong><?= htmlspecialchars($event["location"]) ?></strong>
-                        </div>
-
-                        <div class="information-row">
-                            <span>Attendance</span>
                             <strong>
-                                <?= $event["registered"] ?> /
-                                <?= $event["capacity"] ?> registered
+                                <?= htmlspecialchars($event["location"]) ?>
                             </strong>
                         </div>
 
-                        <?php if ($eventIsFull): ?>
-                            <button class="button full-button" disabled>
-                                Event Full
-                            </button>
-                        <?php else: ?>
-                            <a
-                                href="../rsvp/register.php?id=<?= $eventId ?>"
-                                class="button rsvp-button"
-                            >
-                                RSVP for This Event
-                            </a>
-                        <?php endif; ?>
+                        <div class="information-row">
+                            <span>Capacity</span>
+                            <strong>
+                                <?= (int) $event["capacity"] ?> people
+                            </strong>
+                        </div>
+
+                        <a
+                            href="../rsvp/register.php?id=<?= (int) $event["id"] ?>"
+                            class="button rsvp-button"
+                        >
+                            RSVP for This Event
+                        </a>
                     </div>
                 </div>
             </div>
