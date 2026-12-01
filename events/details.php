@@ -1,53 +1,102 @@
-
 <?php
 $pageTitle = "Event Details";
 $basePath = "../";
 
 require_once __DIR__ . "/../includes/db.php";
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . "/../includes/functions.php";
 
 // Get the event ID from the URL.
 $eventId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+
 $event = null;
+$availableSeats = 0;
+$alreadyRegistered = false;
+$error = '';
 
-if ($eventId && $eventId > 0) {
-    $pdo = getDatabaseConnection();
+try {
+    if ($eventId && $eventId > 0) {
+        $pdo = getDatabaseConnection();
 
-    // Retrieve the selected event from MySQL.
-    $stmt = $pdo->prepare(
-        "SELECT id, title, description, location,
-                event_date, event_time, capacity
-         FROM events
-         WHERE id = :id
-         LIMIT 1"
-    );
-
-    $stmt->execute(["id" => $eventId]);
-    $event = $stmt->fetch();
-
-    if ($event) {
-        $event["date"] = date(
-            "F j, Y",
-            strtotime($event["event_date"])
+        // Retrieve event details and count registrations.
+        $stmt = $pdo->prepare(
+            "SELECT e.*,
+                (SELECT COUNT(*) FROM rsvps
+                 WHERE event_id = e.id) AS registered
+             FROM events e
+             WHERE e.id = :id
+             LIMIT 1"
         );
 
-        $event["time"] = date(
-            "g:i A",
-            strtotime($event["event_time"])
-        );
+        $stmt->execute(["id" => $eventId]);
+        $event = $stmt->fetch();
+
+        if ($event) {
+            $event["date"] = date(
+                "F j, Y",
+                strtotime($event["event_date"])
+            );
+
+            $event["time"] = date(
+                "g:i A",
+                strtotime($event["event_time"])
+            );
+
+            // Calculate the number of remaining seats.
+            $availableSeats = max(
+                0,
+                (int) $event["capacity"] -
+                    (int) $event["registered"]
+            );
+
+            // Check whether the current student has registered.
+            if (isLoggedIn()) {
+                $stmt = $pdo->prepare(
+                    "SELECT id FROM rsvps
+                     WHERE user_id = :user_id
+                     AND event_id = :event_id"
+                );
+
+                $stmt->execute([
+                    "user_id" => currentUserId(),
+                    "event_id" => $eventId
+                ]);
+
+                $alreadyRegistered = (bool) $stmt->fetch();
+            }
+        }
     }
+} catch (PDOException $exception) {
+    $error = "Unable to retrieve event information.";
+    error_log($exception->getMessage());
 }
 
-if (!$event) {
+if ($error) {
+    http_response_code(500);
+} elseif (!$event) {
     http_response_code(404);
     $event = null;
 }
 
-include "../includes/header.php";
+include __DIR__ . "/../includes/header.php";
 ?>
+
 
 <section class="section">
     <div class="container">
-        <?php if ($event === null): ?>
+        <?php if ($error): ?>
+
+            <div class="detail-card">
+                <div class="alert alert-error">
+                    <?= e($error) ?>
+                </div>
+
+                <a href="../index.php" class="button">
+                    Return Home
+                </a>
+            </div>
+
+        <?php elseif (!$event): ?>
 
             <div class="detail-card">
                 <h1>Event Not Found</h1>
@@ -73,7 +122,7 @@ include "../includes/header.php";
                     </div>
 
                     <span class="attendance-badge">
-                        Capacity: <?= (int) $event["capacity"] ?>
+                        <?= $availableSeats ?> seats available
                     </span>
                 </div>
 
@@ -116,12 +165,59 @@ include "../includes/header.php";
                             </strong>
                         </div>
 
-                        <a
-                            href="../rsvp/register.php?id=<?= (int) $event["id"] ?>"
-                            class="button rsvp-button"
-                        >
-                            RSVP for This Event
-                        </a>
+                        <div class="information-row">
+                            <span>Registered</span>
+                            <strong>
+                                <?= (int) $event["registered"] ?> people
+                            </strong>
+                        </div>
+
+                        <div class="information-row">
+                            <span>Available Seats</span>
+                            <strong>
+                                <?= $availableSeats ?>
+                            </strong>
+                        </div>
+
+
+                        <?php if (!isLoggedIn()): ?>
+
+                            <a href="../auth/login.php" class="button rsvp-button">
+                                Log In to RSVP
+                            </a>
+
+                        <?php elseif (($_SESSION['user_role'] ?? '') === 'student'): ?>
+
+                            <?php if ($alreadyRegistered): ?>
+
+                                <div class="alert alert-success">
+                                    You are registered for this event.
+                                </div>
+
+                                <a
+                                    href="../rsvp/cancel.php?id=<?= (int) $event["id"] ?>"
+                                    class="button button-outline">
+                                    Cancel RSVP
+                                </a>
+
+                            <?php elseif ($availableSeats === 0): ?>
+
+                                <div class="alert alert-error">
+                                    This event is full.
+                                </div>
+
+                            <?php else: ?>
+
+                                <a
+                                    href="../rsvp/register.php?id=<?= (int) $event["id"] ?>"
+                                    class="button rsvp-button">
+                                    RSVP for This Event
+                                </a>
+
+                            <?php endif; ?>
+
+                        <?php endif; ?>
+
                     </div>
                 </div>
             </div>
@@ -130,4 +226,4 @@ include "../includes/header.php";
     </div>
 </section>
 
-<?php include "../includes/footer.php"; ?>
+<?php include __DIR__ . "/../includes/footer.php"; ?>

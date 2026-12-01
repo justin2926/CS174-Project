@@ -7,10 +7,12 @@ require_once __DIR__ . "/includes/db.php";
 $pdo = getDatabaseConnection();
 
 $stmt = $pdo->query(
-    "SELECT id, title, description, location,
-            event_date, event_time, capacity
-     FROM events
-     ORDER BY event_date ASC, event_time ASC"
+    "SELECT e.*,
+        (SELECT COUNT(*) FROM rsvps
+         WHERE event_id = e.id) AS registered
+     FROM events e
+     WHERE e.event_date >= CURDATE()
+     ORDER BY e.event_date ASC, e.event_time ASC"
 );
 
 $events = $stmt->fetchAll();
@@ -24,6 +26,13 @@ foreach ($events as &$event) {
     $event["time"] = date(
         "g:i A",
         strtotime($event["event_time"])
+    );
+
+    // Calculate remaining seats.
+    $event["available_seats"] = max(
+        0,
+        (int) $event["capacity"] -
+            (int) $event["registered"]
     );
 }
 unset($event);
@@ -50,6 +59,12 @@ include "includes/header.php";
             <p>Explore events that are happening soon.</p>
         </div>
 
+        <?php if (!$events): ?>
+            <div class="detail-card">
+                <h3>No upcoming events</h3>
+                <p>Check back later for new student events.</p>
+            </div>
+        <?php endif; ?>
         <div class="event-grid">
             <?php foreach ($events as $event): ?>
                 <article class="event-card">
@@ -78,7 +93,11 @@ include "includes/header.php";
                         </div>
                         <div class="event-footer">
                             <span class="attendance-badge">
-                                Capacity: <?= (int) $event["capacity"] ?>
+                                <?php if ($event["available_seats"] === 0): ?>
+                                    Event Full
+                                <?php else: ?>
+                                    <?= $event["available_seats"] ?> seats available
+                                <?php endif; ?>
                             </span>
 
                             <a href="events/details.php?id=<?= (int) $event["id"] ?>" class="button button-small">
