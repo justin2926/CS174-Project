@@ -65,7 +65,7 @@ if (!function_exists('takeFlash')) {
 // Send to login page if necessary and return organizer's id
 function requireOrganizer(string $basePath): int {
     ensureSession();
-    if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'organizer') {
+    if (empty($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'organizer') {
         header('Location: ' . $basePath . 'auth/login.php');
         exit;
     }
