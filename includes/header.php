@@ -1,4 +1,7 @@
+
 <?php
+require_once __DIR__ . '/auth.php';
+
 $pageTitle = $pageTitle ?? "Student Events";
 $basePath = $basePath ?? "";
 ?>
@@ -24,9 +27,30 @@ $basePath = $basePath ?? "";
         <nav class="main-nav">
             <a href="<?= $basePath ?>index.php">Home</a>
             <a href="<?= $basePath ?>calendar.php">Calendar</a>
-            <a href="<?= $basePath ?>auth/login.php">Log In</a>
-            <a href="<?= $basePath ?>auth/register.php" class="button button-small">Sign Up</a>
-            <a href="<?= $basePath ?>rsvp/my-rsvps.php">My RSVPs</a>
+
+            <?php if (isLoggedIn()): ?>
+                <a href="<?= $basePath ?>rsvp/my-rsvps.php">
+                    My RSVPs
+                </a>
+
+                <a
+                    href="<?= $basePath ?>auth/logout.php"
+                    class="button button-small"
+                >
+                    Log Out
+                </a>
+            <?php else: ?>
+                <a href="<?= $basePath ?>auth/login.php">
+                    Log In
+                </a>
+
+                <a
+                    href="<?= $basePath ?>auth/register.php"
+                    class="button button-small"
+                >
+                    Sign Up
+                </a>
+            <?php endif; ?>
         </nav>
     </div>
 </header>

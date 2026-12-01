@@ -2,26 +2,7 @@
 $pageTitle = "Event Calendar";
 $basePath = "";
 
-$events = [
-    [
-        "id" => 1,
-        "title" => "Computer Science Club Meeting",
-        "date" => "2026-12-05",
-        "time" => "5:00 PM"
-    ],
-    [
-        "id" => 2,
-        "title" => "Student Game Night",
-        "date" => "2026-12-10",
-        "time" => "7:00 PM"
-    ],
-    [
-        "id" => 3,
-        "title" => "Career Networking Workshop",
-        "date" => "2026-12-15",
-        "time" => "3:00 PM"
-    ]
-];
+require_once __DIR__ . "/includes/db.php";
 
 $requestedMonth = $_GET["month"] ?? "2026-12";
 
@@ -46,10 +27,40 @@ $nextMonth = $month->modify("+1 month")->format("Y-m");
 
 $daysInMonth = (int) $month->format("t");
 $firstWeekday = (int) $month->format("w");
+
+// Retrieve events for the selected month from MySQL.
+$startDate = $month->format("Y-m-d");
+$endDate = $month->modify("+1 month")->format("Y-m-d");
+
+$pdo = getDatabaseConnection();
+
+$stmt = $pdo->prepare(
+    "SELECT id, title, event_date, event_time
+     FROM events
+     WHERE event_date >= :start_date
+       AND event_date < :end_date
+     ORDER BY event_date ASC, event_time ASC"
+);
+
+$stmt->execute([
+    "start_date" => $startDate,
+    "end_date" => $endDate
+]);
+
+$events = $stmt->fetchAll();
+
+// Group events by date for calendar display.
 $eventsByDate = [];
 
 foreach ($events as $event) {
-    $eventsByDate[$event["date"]][] = $event;
+    $date = $event["event_date"];
+
+    $event["time"] = date(
+        "g:i A",
+        strtotime($event["event_time"])
+    );
+
+    $eventsByDate[$date][] = $event;
 }
 
 include __DIR__ . "/includes/header.php";
@@ -115,7 +126,10 @@ include __DIR__ . "/includes/header.php";
                         </span>
 
                         <?php foreach ($dayEvents as $event): ?>
-                            <a class="calendar-event" href="events/details.php?id=<?= (int) $event["id"] ?>">
+                            <a
+                                class="calendar-event"
+                                href="events/details.php?id=<?= (int) $event["id"] ?>"
+                            >
                                 <strong>
                                     <?= htmlspecialchars($event["title"]) ?>
                                 </strong>
