@@ -58,7 +58,6 @@ include __DIR__ . '/../includes/header.php';
 
 <section class="section auth-section">
     <div class="auth-card">
-        <p class="detail-label">Student Account</p>
 
         <h1>Welcome back</h1>
 

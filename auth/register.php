@@ -66,9 +66,8 @@ include __DIR__ . '/../includes/header.php';
 
 <section class="section auth-section">
     <div class="auth-card">
-        <p class="detail-label">Student Account</p>
         <h1>Create your account</h1>
-        <p class="auth-subtitle">Register to RSVP for student events.</p>
+        <p class="auth-subtitle">Create an account to RSVP for events or manage events.</p>
 
         <?php if ($success): ?>
             <div class="alert alert-success">
