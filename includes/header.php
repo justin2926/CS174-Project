@@ -4,6 +4,8 @@ require_once __DIR__ . '/auth.php';
 
 $pageTitle = $pageTitle ?? "Student Events";
 $basePath = $basePath ?? "";
+
+$userRole = $_SESSION['user_role'] ?? null;
 ?>
 
 <!DOCTYPE html>
@@ -29,9 +31,16 @@ $basePath = $basePath ?? "";
             <a href="<?= $basePath ?>calendar.php">Calendar</a>
 
             <?php if (isLoggedIn()): ?>
-                <a href="<?= $basePath ?>rsvp/my-rsvps.php">
-                    My RSVPs
-                </a>
+
+                <?php if ($userRole === 'organizer'): ?>
+                    <a href="<?= $basePath ?>organizer/dashboard.php">
+                        Organizer Dashboard
+                    </a>
+                <?php else: ?>
+                    <a href="<?= $basePath ?>rsvp/my-rsvps.php">
+                        My RSVPs
+                    </a>
+                <?php endif; ?>
 
                 <a
                     href="<?= $basePath ?>auth/logout.php"
@@ -39,7 +48,9 @@ $basePath = $basePath ?? "";
                 >
                     Log Out
                 </a>
+
             <?php else: ?>
+
                 <a href="<?= $basePath ?>auth/login.php">
                     Log In
                 </a>
@@ -50,6 +61,7 @@ $basePath = $basePath ?? "";
                 >
                     Sign Up
                 </a>
+
             <?php endif; ?>
         </nav>
     </div>
