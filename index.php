@@ -1,11 +1,39 @@
+
 <?php
 $pageTitle = "Home";
 
-
 require_once __DIR__ . "/includes/db.php";
+require_once __DIR__ . "/includes/auth.php";
 
 $pdo = getDatabaseConnection();
 
+// Find the student's next RSVP within 7 days.
+$reminder = null;
+
+if (
+    isLoggedIn() &&
+    ($_SESSION['user_role'] ?? '') === 'student'
+) {
+    $reminderStmt = $pdo->prepare(
+        "SELECT e.id, e.title, e.event_date, e.event_time
+         FROM events e
+         INNER JOIN rsvps r ON e.id = r.event_id
+         WHERE r.user_id = :user_id
+           AND TIMESTAMP(e.event_date, e.event_time) >= NOW()
+           AND TIMESTAMP(e.event_date, e.event_time)
+               <= DATE_ADD(NOW(), INTERVAL 7 DAY)
+         ORDER BY e.event_date ASC, e.event_time ASC
+         LIMIT 1"
+    );
+
+    $reminderStmt->execute([
+        ':user_id' => currentUserId()
+    ]);
+
+    $reminder = $reminderStmt->fetch(PDO::FETCH_ASSOC);
+}
+
+// Retrieve upcoming events and registration counts.
 $stmt = $pdo->query(
     "SELECT e.*,
         (SELECT COUNT(*) FROM rsvps
@@ -28,15 +56,13 @@ foreach ($events as &$event) {
         strtotime($event["event_time"])
     );
 
-    // Calculate remaining seats.
     $event["available_seats"] = max(
         0,
         (int) $event["capacity"] -
-            (int) $event["registered"]
+        (int) $event["registered"]
     );
 }
 unset($event);
-
 
 include "includes/header.php";
 ?>
@@ -65,11 +91,14 @@ include "includes/header.php";
                 <p>Check back later for new student events.</p>
             </div>
         <?php endif; ?>
+
         <div class="event-grid">
             <?php foreach ($events as $event): ?>
                 <article class="event-card">
                     <div class="event-card-content">
-                        <h3><?= htmlspecialchars($event["title"]) ?></h3>
+                        <h3>
+                            <?= htmlspecialchars($event["title"]) ?>
+                        </h3>
 
                         <p class="event-description">
                             <?= htmlspecialchars($event["description"]) ?>
@@ -91,6 +120,7 @@ include "includes/header.php";
                                 <?= htmlspecialchars($event["location"]) ?>
                             </p>
                         </div>
+
                         <div class="event-footer">
                             <span class="attendance-badge">
                                 <?php if ($event["available_seats"] === 0): ?>
@@ -100,7 +130,10 @@ include "includes/header.php";
                                 <?php endif; ?>
                             </span>
 
-                            <a href="events/details.php?id=<?= (int) $event["id"] ?>" class="button button-small">
+                            <a
+                                href="events/details.php?id=<?= (int) $event["id"] ?>"
+                                class="button button-small"
+                            >
                                 View Details
                             </a>
                         </div>
@@ -111,28 +144,51 @@ include "includes/header.php";
     </div>
 </section>
 
-<div id="notification-modal" class="notification-modal hidden">
-    <div class="notification-overlay"></div>
+<?php if ($reminder): ?>
+    <div
+        id="notification-modal"
+        class="notification-modal hidden"
+        data-notification-key="eventNotificationDismissed:<?= (int) currentUserId() ?>:<?= (int) $reminder['id'] ?>"
+    >
+        <div class="notification-overlay"></div>
 
-    <div class="notification-box">
-        <button id="close-notification" class="notification-close" aria-label="Close notification">
-            &times;
-        </button>
+        <div class="notification-box">
+            <button
+                id="close-notification"
+                class="notification-close"
+                aria-label="Close notification"
+            >
+                &times;
+            </button>
 
-        <p class="detail-label">Upcoming Event</p>
+            <p class="detail-label">Upcoming Event</p>
 
-        <h2>Your event is coming up soon!</h2>
+            <h2>Your event is coming up soon!</h2>
 
-        <p>
-            Your RSVP for
-            <strong>Computer Science Club Meeting</strong>
-            is scheduled for December 5, 2026 at 5:00 PM.
-        </p>
+            <p>
+                Your RSVP for
+                <strong>
+                    <?= htmlspecialchars($reminder['title'], ENT_QUOTES, 'UTF-8') ?>
+                </strong>
+                is scheduled for
+                <?= htmlspecialchars(
+                    date('F j, Y', strtotime($reminder['event_date'])),
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>
+                at
+                <?= htmlspecialchars(
+                    date('g:i A', strtotime($reminder['event_time'])),
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>.
+            </p>
 
-        <a href="rsvp/my-rsvps.php" class="button">
-            View My RSVPs
-        </a>
+            <a href="rsvp/my-rsvps.php" class="button">
+                View My RSVPs
+            </a>
+        </div>
     </div>
-</div>
+<?php endif; ?>
 
 <?php include "includes/footer.php"; ?>

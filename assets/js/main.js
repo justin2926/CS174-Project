@@ -1,14 +1,24 @@
+
 document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("notification-modal");
-    const closeButton = document.getElementById("close-notification");
-    const overlay = document.querySelector(".notification-overlay");
 
+    // No reminder available.
     if (!modal) {
         return;
     }
 
+    const closeButton = document.getElementById("close-notification");
+    const overlay = modal.querySelector(".notification-overlay");
+
+    // Store dismissals separately for each student and event.
+    const notificationKey = modal.dataset.notificationKey;
+
+    if (!notificationKey) {
+        return;
+    }
+
     const notificationDismissed =
-        sessionStorage.getItem("eventNotificationDismissed");
+        sessionStorage.getItem(notificationKey);
 
     if (!notificationDismissed) {
         modal.classList.remove("hidden");
@@ -16,12 +26,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function closeNotification() {
         modal.classList.add("hidden");
-        sessionStorage.setItem(
-            "eventNotificationDismissed",
-            "true"
-        );
+        sessionStorage.setItem(notificationKey, "true");
     }
 
-    closeButton.addEventListener("click", closeNotification);
-    overlay.addEventListener("click", closeNotification);
+    closeButton?.addEventListener("click", closeNotification);
+    overlay?.addEventListener("click", closeNotification);
 });
