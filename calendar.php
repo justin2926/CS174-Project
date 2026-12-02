@@ -4,22 +4,24 @@ $basePath = "";
 
 require_once __DIR__ . "/includes/db.php";
 
-$requestedMonth = $_GET["month"] ?? "2026-12";
+$currentMonth = new DateTimeImmutable('first day of this month');
+
+$requestedMonth = $_GET['month'] ?? $currentMonth->format('Y-m');
 
 if (
     !is_string($requestedMonth) ||
     !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $requestedMonth)
 ) {
-    $requestedMonth = "2026-12";
+    $requestedMonth = $currentMonth->format('Y-m');
 }
 
 $month = DateTimeImmutable::createFromFormat(
-    "!Y-m-d",
-    $requestedMonth . "-01"
+    '!Y-m-d',
+    $requestedMonth . '-01'
 );
 
-if ($month === false || $month->format("Y-m") !== $requestedMonth) {
-    $month = new DateTimeImmutable("2026-12-01");
+if ($month === false || $month->format('Y-m') !== $requestedMonth) {
+    $month = $currentMonth;
 }
 
 $previousMonth = $month->modify("-1 month")->format("Y-m");
