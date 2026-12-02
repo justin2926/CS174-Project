@@ -1,6 +1,3 @@
--- Student Events database schema
--- Select your database first, then run this whole script.
-
 -- Accounts for students and event organizers
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
