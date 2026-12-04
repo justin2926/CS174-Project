@@ -19,12 +19,25 @@ An RSVP system for students events created using PHP and MySQL.
 - Cancel an RSVP
 - Receive reminders for an event
 
+**Sample credentials**:
+```
+Email: testy123@gmail.com
+Password: testy1234
+```
+
 ### Organizers
 
 - Log in with an organizer account
 - Create events with a title, description, location, date, time, and capacity
 - Edit and delete events
 - View total event attendees.
+
+**Sample credentials**:
+```
+Email: organizer@example.com
+Password: Organizer88
+```
+
 
 ## Technologies
 
